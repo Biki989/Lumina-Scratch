@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina-Scratch: Custom LLM Visualizer</title>
+    <!-- Google Fonts: Outfit for sleek typography, JetBrains Mono for tokens & math -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glow-bg glow-purple"></div>
+    <div class="glow-bg glow-blue"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">L</div>
+                <div class="logo-text">
+                    <h1>Lumina-Scratch</h1>
+                    <p class="tagline">Educational LLM Suite from Scratch</p>
+                </div>
+            </div>
+            
+            <div class="status-panel card">
+                <div class="status-indicator">
+                    <span class="status-dot ping" id="status-dot"></span>
+                    <span id="status-text" class="status-label">Checking Backend...</span>
+                </div>
+                <div class="status-details" id="status-details">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN TABS NAVIGATION -->
+        <nav class="tab-navigation">
+            <button class="tab-btn active" data-tab="tab-tokenizer">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></nav>
+                <span>1. Tokenizer Lab</span>
+            </button>
+            <button class="tab-btn" data-tab="tab-architecture">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+                <span>2. Model Architecture</span>
+            </button>
+            <button class="tab-btn" data-tab="tab-generation">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span>3. Live Inference & Attention</span>
+            </button>
+        </nav>
+
+        <!-- CONTENT AREA -->
+        <main class="app-content">
+            
+            <!-- TAB 1: TOKENIZER LAB -->
+            <section id="tab-tokenizer" class="tab-pane active">
+                <div class="grid-2col">
+                    <div class="card panel-input">
+                        <div class="card-header">
+                            <h2>Text Input</h2>
+                            <p class="subtitle">Type text below to inspect how it is tokenized</p>
+                        </div>
+                        <textarea id="tokenizer-input" placeholder="Type something to split into character tokens... e.g. To be, or not to be, that is the question."></textarea>
+                        <div class="tokenizer-meta">
+                            <div class="meta-stat">
+                                <span class="stat-val" id="char-count">0</span>
+                                <span class="stat-lbl">Characters</span>
+                            </div>
+                            <div class="meta-stat">
+                                <span class="stat-val" id="token-count">0</span>
+                                <span class="stat-lbl">Tokens</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card panel-output">
+                        <div class="card-header">
+                            <h2>Token Output Map</h2>
+                            <p class="subtitle">Visual representation of vocabulary mappings</p>
+                        </div>
+                        <div class="token-container" id="token-visualizer">
+                            <div class="empty-state">
+                                Type in the left box to analyze character-to-token translations.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: MODEL ARCHITECTURE -->
+            <section id="tab-architecture" class="tab-pane">
+                <div class="card arc-card">
+                    <div class="card-header centered">
+                        <h2>Transformer Decoder-Only Architecture</h2>
+                        <p class="subtitle">Click on any block to open the interactive educational guide</p>
+                    </div>
+                    
+                    <!-- SVG Architecture Flow Diagram -->
+                    <div class="arc-diagram-container">
+                        <div class="flow-step clickable" data-block="input">
+                            <div class="step-num">01</div>
+                            <div class="step-title">Raw Text Input</div>
+                            <p class="step-desc">"To be or..."</p>
+                        </div>
+                        
+                        <div class="flow-arrow">↓</div>
+                        
+                        <div class="flow-step clickable" data-block="tokenizer">
+                            <div class="step-num">02</div>
+                            <div class="step-title">Tokenizer</div>
+                            <p class="step-desc">Text characters mapped to unique Vocabulary IDs</p>
+                        </div>
+
+                        <div class="flow-arrow">↓</div>
+
+                        <div class="flow-step clickable" data-block="embeddings">
+                            <div class="step-num">03</div>
+                            <div class="step-title">Embedding Layer</div>
+                            <p class="step-desc">Token Embeddings + Absolute Positional Embeddings</p>
+                        </div>
+
+                        <div class="flow-arrow">↓</div>
+
+                        <div class="transformer-stack-container">
+                            <div class="stack-badge">Repeated N Times (4 Layers)</div>
+                            
+                            <div class="flow-step clickable block-layer" data-block="attention">
+                                <div class="step-num">04</div>
+                                <div class="step-title">Causal Self-Attention</div>
+                                <p class="step-desc">Computes Query, Key, Value alignments with causal masking</p>
+                            </div>
+
+                            <div class="flow-arrow">↓</div>
+
+                            <div class="flow-step clickable block-layer" data-block="mlp">
+                                <div class="step-num">05</div>
+                                <div class="step-title">Feed-Forward Network (MLP)</div>
+                                <p class="step-desc">Dense expansion (4x) with GELU activation and projections</p>
+                            </div>
+                        </div>
+
+                        <div class="flow-arrow">↓</div>
+
+                        <div class="flow-step clickable" data-block="head">
+                            <div class="step-num">06</div>
+                            <div class="step-title">LM Classification Head</div>
+                            <p class="step-desc">Decodes vectors back to vocabulary probability logits</p>
+                        </div>
+
+                        <div class="flow-arrow">↓</div>
+
+                        <div class="flow-step clickable" data-block="output">
+                            <div class="step-num">07</div>
+                            <div class="step-title">Softmax & Next Token Prediction</div>
+                            <p class="step-desc">Selects the next token using sampling controls</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive educational panel -->
+                <div class="card arc-details-panel hide" id="arc-info-panel">
+                    <button class="close-btn" id="close-info-btn">×</button>
+                    <div id="arc-info-content">
+                        <!-- Filled dynamically based on selection -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: INFERENCE & ATTENTION -->
+            <section id="tab-generation" class="tab-pane">
+                <div class="grid-2col-attn">
+                    <!-- Parameters & Text Output Card -->
+                    <div class="flex-column">
+                        <div class="card params-card">
+                            <div class="card-header">
+                                <h2>Sampling Configuration</h2>
+                            </div>
+                            <div class="params-controls">
+                                <div class="control-group">
+                                    <div class="control-label">
+                                        <label for="param-temp">Temperature: <span id="temp-val">0.8</span></label>
+                                        <span class="tooltip" title="Higher values make output more random, lower values more deterministic.">?</span>
+                                    </div>
+                                    <input type="range" id="param-temp" min="0.1" max="2.0" step="0.1" value="0.8">
+                                </div>
+                                <div class="control-group">
+                                    <div class="control-label">
+                                        <label for="param-topk">Top-K: <span id="topk-val">20</span></label>
+                                        <span class="tooltip" title="Filters generated predictions to only the top K most likely options.">?</span>
+                                    </div>
+                                    <input type="range" id="param-topk" min="1" max="65" step="1" value="20">
+                                </div>
+                                <div class="control-group">
+                                    <div class="control-label">
+                                        <label for="param-tokens">Max Tokens: <span id="tokens-val">120</span></label>
+                                        <span class="tooltip" title="Maximum length of newly generated characters.">?</span>
+                                    </div>
+                                    <input type="range" id="param-tokens" min="20" max="200" step="10" value="120">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card generator-card">
+                            <div class="card-header">
+                                <h2>Interactive Generator</h2>
+                                <p class="subtitle">Write a Shakespearean starting context below</p>
+                            </div>
+                            
+                            <div class="prompt-entry">
+                                <input type="text" id="prompt-input" value="ROMEO:" placeholder="Enter prompt e.g. ROMEO:, HAMLET:, To be...">
+                                <button class="btn btn-primary" id="generate-btn">
+                                    <span class="btn-text">Generate Text</span>
+                                    <span class="spinner hide" id="gen-spinner"></span>
+                                </button>
+                            </div>
+
+                            <div class="output-header">
+                                <h3>Generated Output</h3>
+                                <p class="subtitle">Click on *any* token below to view attention mapping</p>
+                            </div>
+                            <div class="generation-output-box" id="generation-output">
+                                <div class="empty-state">
+                                    Click 'Generate Text' to invoke the trained neural network.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attention Visualizer Card -->
+                    <div class="card attention-card">
+                        <div class="card-header">
+                            <h2>Attention Map Heatmap</h2>
+                            <p class="subtitle">A visual representation of what the model "looked at" to predict the selected token</p>
+                        </div>
+                        
+                        <div class="attention-selector">
+                            <div class="selector-group">
+                                <label for="attn-layer">Layer:</label>
+                                <select id="attn-layer">
+                                    <option value="0">Layer 0 (Input attention)</option>
+                                    <option value="1">Layer 1</option>
+                                    <option value="2">Layer 2</option>
+                                    <option value="3" selected>Layer 3 (Context synthesis)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="selector-group">
+                                <label for="attn-head">Attention Head:</label>
+                                <select id="attn-head">
+                                    <option value="all" selected>Average (All Heads)</option>
+                                    <option value="0">Head 0</option>
+                                    <option value="1">Head 1</option>
+                                    <option value="2">Head 2</option>
+                                    <option value="3">Head 3</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="attention-map-container" id="attention-map-container">
+                            <div class="empty-state">
+                                Generate text first, then select a token in the output box to render the attention heatmaps!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <p>Made with 💜 as an educational deep-dive. Fully functional, decoder-only PyTorch Transformer.</p>
+        </footer>
+    </div>
+
+    <!-- MAIN APP JAVASCRIPT -->
+    <script src="app.js"></script>
+</body>
+</html>
